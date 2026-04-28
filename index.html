@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FP Minerals — The mineral buyer that puts the offer in the letter</title>
+<meta name="description" content="FP Minerals acquires mineral and royalty interests across the country, with focused operations in the Permian, Haynesville, and Western Haynesville. Engineering-grade valuations on every tract. From offer to funded in days, not months.">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="canonical" href="https://fpminerals.com/">
+
+<!-- Favicons -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FP Minerals">
+<meta property="og:title" content="FP Minerals — The mineral buyer that puts the offer in the letter">
+<meta property="og:description" content="Engineering-grade valuations on every tract. From offer to funded in days, not months.">
+<meta property="og:url" content="https://fpminerals.com/">
+<meta property="og:image" content="https://fpminerals.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FP Minerals — The mineral buyer that puts the offer in the letter">
+<meta name="twitter:description" content="Engineering-grade valuations on every tract. From offer to funded in days, not months.">
+<meta name="twitter:image" content="https://fpminerals.com/og-image.png">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;500;600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+
+<!-- ==================== NAV ==================== -->
+<nav>
+  <div class="logo-lockup">
+    <span class="logo-fp">fp</span>
+    <span class="logo-minerals-wrap">
+      <svg class="logo-peak" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,33 90,33 60,0" fill="#314D4A"/>
+        <polygon points="90,33 150,33 120,0" fill="#A4BECF"/>
+        <polygon points="60,67 120,67 90,33" fill="#A4BECF"/>
+        <polygon points="120,67 180,67 150,33" fill="#A4BECF"/>
+        <polygon points="150,100 210,100 180,67" fill="#A4BECF"/>
+      </svg>
+      <span class="logo-minerals">Minerals</span>
+    </span>
+  </div>
+  <div class="nav-links">
+    <a href="#approach">Approach</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#team">Principals</a>
+    <a href="#contact" class="nav-cta">Review My Offer</a>
+  </div>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-meta">
+        <span class="dot"></span>
+        <span class="mono-label">Mineral &amp; Royalty Acquisitions &nbsp;·&nbsp; Dallas, Texas</span>
+      </div>
+      <h1>The mineral buyer that puts the offer <em>in the letter</em>.</h1>
+      <p class="hero-lede">
+        FP Minerals acquires mineral and royalty interests across the country — with focused
+        operations in the Permian, Haynesville, and Western Haynesville. Engineering-grade
+        valuations on every tract. From offer to funded in days, not months.
+      </p>
+      <div class="hero-cta">
+        <a href="#offer" class="btn-primary">Review My Offer →</a>
+        <a href="#approach" class="btn-secondary">How We Work</a>
+      </div>
+    </div>
+
+    <!-- Offer Code Panel -->
+    <div class="offer-panel" id="offer">
+      <div class="offer-panel-head">
+        <span class="offer-panel-title">Offer Lookup</span>
+        <span class="offer-panel-stamp">Secure</span>
+      </div>
+      <p class="intro">
+        Received a letter from us? Enter your offer code to review your valuation
+        and offer details.
+      </p>
+
+      <!--
+        Netlify Forms wiring:
+          - name="offer-lookup" registers the form in the Netlify dashboard
+          - data-netlify="true" enables the built-in form handler
+          - netlify-honeypot adds a hidden bot-trap field
+          - hidden input "form-name" is required for AJAX/SPA cases (harmless otherwise)
+        After deploy, submissions appear at app.netlify.com → Forms.
+        Set up an email notification at: Site settings → Forms → Form notifications.
+      -->
+      <form name="offer-lookup"
+            method="POST"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            action="/?offer-submitted=true">
+        <input type="hidden" name="form-name" value="offer-lookup">
+        <p hidden>
+          <label>Don&rsquo;t fill this out if you&rsquo;re human: <input name="bot-field"></label>
+        </p>
+
+        <div class="offer-input-group">
+          <label for="offer-code">Offer Code</label>
+          <input type="text" id="offer-code" name="offer-code" class="offer-input" placeholder="e.g.  FPM–1A4B–7Q2X" maxlength="14" required>
+        </div>
+        <button type="submit" class="offer-submit">Review My Offer →</button>
+      </form>
+      <div class="offer-divider">or</div>
+      <a href="#contact" class="offer-alt">Request a complimentary valuation</a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== APPROACH ==================== -->
+<section class="approach" id="approach">
+  <div class="approach-inner">
+    <span class="mono-label section-eyebrow">— How We Work</span>
+    <h2 class="section-title">The offer is on the page. <em>Four steps to funded.</em></h2>
+    <p class="section-intro">
+      Most mineral buyers send vague letters and ask you to call them. We do it differently.
+      Every letter we send contains your specific tracts, your net mineral acres, an
+      engineering-grade dollar offer, and a QR code to a pre-filled agreement. From there,
+      it's four clean steps.
+    </p>
+    <div class="approach-steps">
+      <div class="step">
+        <div class="step-num">i. Valuation</div>
+        <h4>We do the homework</h4>
+        <p>
+          Before we make an offer, we evaluate your interest using production data,
+          drilling activity, and operator behavior. Every offer is grounded in technical reality.
+        </p>
+      </div>
+      <div class="step">
+        <div class="step-num">ii. Offer</div>
+        <h4>You receive a written offer</h4>
+        <p>
+          A clear, written offer — usually delivered with a unique code so you can
+          review the full valuation online when you're ready. No pressure, no contingencies.
+        </p>
+      </div>
+      <div class="step">
+        <div class="step-num">iii. Review</div>
+        <h4>You review on your time</h4>
+        <p>
+          Look through the offer, ask questions, talk to your accountant or attorney.
+          We're available, but we're not in your inbox. The decision is yours.
+        </p>
+      </div>
+      <div class="step">
+        <div class="step-num">iv. Close</div>
+        <h4>Funded through escrow</h4>
+        <p>
+          We close through a third-party escrow agent — providing both parties peace of
+          mind. Closing typically happens within 30 days of title verification, sometimes
+          as quickly as 14. Title work and recording handled in-house.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== METHODOLOGY ==================== -->
+<section class="methodology" id="methodology">
+  <div class="methodology-inner">
+    <div>
+      <span class="mono-label">— The FP Difference</span>
+      <h2>Most offers are <em>guesses</em>. Ours aren't.</h2>
+      <p>
+        Most cold mineral letters quote a generic dollar-per-mineral-acre — a back-of-envelope
+        number that ignores well performance, decline curves, and the formation underneath
+        your tract. We've built a vertically integrated valuation platform that runs every
+        tract through engineering-grade models. The number on your offer reflects what
+        <em>your</em> specific tracts are worth — not an industry average.
+      </p>
+    </div>
+    <div class="data-points">
+      <div class="data-point">
+        <span class="num">i.</span>
+        <div>
+          <h4>Production-grounded valuations</h4>
+          <p>We model the actual decline curves, not industry averages — so your offer reflects what your interest is producing, not what an algorithm assumes.</p>
+        </div>
+      </div>
+      <div class="data-point">
+        <span class="num">ii.</span>
+        <div>
+          <h4>Operator-aware analysis</h4>
+          <p>We track who's drilling, where they're drilling, and what kind of returns they're generating — context that materially affects what your interest is worth.</p>
+        </div>
+      </div>
+      <div class="data-point">
+        <span class="num">iii.</span>
+        <div>
+          <h4>Patient, flexible capital</h4>
+          <p>We invest our principals' capital and partner with outside capital on larger transactions. No fund clock, no quarterly LP letters, no five-year exit horizon. We can close fast and hold long.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PRINCIPALS ==================== -->
+<section class="team-section" id="team">
+  <div class="team-inner">
+    <span class="mono-label section-eyebrow">— The Principals</span>
+    <h2 class="section-title">An attorney and a petroleum engineer, <em>building a firm together</em>.</h2>
+    <p class="section-intro">
+      FP Minerals is the work of two principals — one a lawyer, one an engineer — who
+      built careers on opposite sides of mineral transactions before deciding the better
+      version of this business required both seats at the table. The disciplines aren't
+      a service we offer. They're the way we think.
+    </p>
+    <div class="team-grid">
+      <div class="bio">
+        <div class="bio-role">The Legal Side</div>
+        <div class="bio-name">Title, structure, transaction.</div>
+        <p>
+          Years of experience inside major Texas energy practices and a senior role at
+          a publicly-traded mineral company. The principals of FP Minerals' predecessor
+          entity acquired over 30,000 net royalty acres in the Permian for institutional
+          capital. Knows what makes a deal close cleanly — and what makes one fall apart
+          at the closing table.
+        </p>
+      </div>
+      <div class="bio">
+        <div class="bio-role">The Technical Side</div>
+        <div class="bio-name">Geology, production, valuation.</div>
+        <p>
+          Petroleum engineer (with distinction) with over a decade evaluating marketed
+          and non-marketed deals across the Haynesville, Midland Basin, and SCOOP/STACK.
+          Helped lead the technical work behind a major public-company acquisition.
+          Can tell you what an interest is actually worth — not what a tax-roll average suggests.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CONTACT / SAFETY VALVE ==================== -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="contact-head">
+      <span class="mono-label">— Get in Touch</span>
+      <h2>Questions? <em>We're here.</em></h2>
+      <p>
+        If you've received a letter from us, the easiest path is to scan the QR code on
+        it. If you'd like a valuation on interests we haven't reached out about yet, send
+        us your name, the county and state, and any tract identifier you have. We
+        respond within one business day.
+      </p>
+
+      <div class="contact-direct">
+        <span class="mono-label">Direct contact</span>
+        <a href="tel:2144949819" class="contact-channel">
+          <span class="channel-icon">P</span>
+          <span class="channel-text">
+            <span class="label">Deals line</span>
+            <span class="value">214-494-9819</span>
+          </span>
+        </a>
+        <a href="mailto:hello@fpminerals.com" class="contact-channel">
+          <span class="channel-icon">E</span>
+          <span class="channel-text">
+            <span class="label">By email</span>
+            <span class="value">hello@fpminerals.com</span>
+          </span>
+        </a>
+        <a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1kl5KFLLxc4YEWZwKRsR2b6-fpjMD4WtJUUDuriwm0764YuTc3bVVtMxQB51V3ohJ-GIuHo_IU" class="contact-channel" target="_blank" rel="noopener">
+          <span class="channel-icon">M</span>
+          <span class="channel-text">
+            <span class="label">Schedule a 30-min call</span>
+            <span class="value">Walk through the offer →</span>
+          </span>
+        </a>
+        <a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2OgwyBxPvWuSH0HiQkTaEue6j6OhRyRo4tYjZdw13kLpzmD2ciopL8LHYqT3v7H8ujIAroBySD" class="contact-channel" target="_blank" rel="noopener">
+          <span class="channel-icon">M</span>
+          <span class="channel-text">
+            <span class="label">Or a 15-min quick chat</span>
+            <span class="value">Just a few questions →</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="printed-card">
+      <h3>Prefer a printed agreement?</h3>
+      <p>
+        We'll mail you a complete offer packet — printed, on paper, with a self-addressed
+        return envelope. Tell us where to send it.
+      </p>
+
+      <!--
+        Netlify Forms wiring:
+          - name="print-agreement" registers the form in the Netlify dashboard
+          - data-netlify="true" enables the built-in form handler
+          - netlify-honeypot adds a hidden bot-trap field
+          - hidden input "form-name" is required for AJAX/SPA cases (harmless otherwise)
+        After deploy, submissions appear at app.netlify.com → Forms.
+        Set up an email notification at: Site settings → Forms → Form notifications.
+      -->
+      <form class="printed-form"
+            name="print-agreement"
+            method="POST"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            action="/?print-submitted=true">
+        <input type="hidden" name="form-name" value="print-agreement">
+        <p hidden>
+          <label>Don&rsquo;t fill this out if you&rsquo;re human: <input name="bot-field"></label>
+        </p>
+
+        <div class="field"><input type="text" name="full-name" placeholder="Full name" autocomplete="name" required></div>
+        <div class="field"><input type="text" name="mailing-address" placeholder="Mailing address" autocomplete="street-address" required></div>
+        <div class="field"><input type="text" name="city-state-zip" placeholder="City, State, ZIP" required></div>
+        <div class="field"><input type="text" name="offer-code" placeholder="Offer code (if you have one)"></div>
+        <button type="submit">Mail My Packet →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="logo-lockup on-dark">
+        <span class="logo-fp" style="font-size: 3.5rem;">fp</span>
+        <span class="logo-minerals-wrap">
+          <svg class="logo-peak" style="width: 140px; height: 44px;" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="30,33 90,33 60,0" fill="#A4BECF"/>
+            <polygon points="90,33 150,33 120,0" fill="#f4f1ea"/>
+            <polygon points="60,67 120,67 90,33" fill="#f4f1ea"/>
+            <polygon points="120,67 180,67 150,33" fill="#f4f1ea"/>
+            <polygon points="150,100 210,100 180,67" fill="#f4f1ea"/>
+          </svg>
+          <span class="logo-minerals" style="font-size: 1.3rem;">Minerals</span>
+        </span>
+      </div>
+      <p class="footer-tagline">
+        Precision mineral acquisitions. Direct, principal capital. Long-term ownership
+        of mineral and royalty interests.
+      </p>
+    </div>
+    <div class="footer-col">
+      <h5>Office</h5>
+      <p>Dallas, Texas</p>
+      <a href="mailto:hello@fpminerals.com">hello@fpminerals.com</a>
+      <a href="tel:2144949819">214-494-9819</a>
+    </div>
+    <div class="footer-col">
+      <h5>Site</h5>
+      <a href="#approach">How It Works</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#team">Principals</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 FP Minerals — All Rights Reserved</span>
+    <span>Dallas, Texas</span>
+  </div>
+</footer>
+
+</body>
+</html>

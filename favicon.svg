@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 100">
+  <!-- Placeholder favicon — 5-triangle stepped pyramid mark from the FP Minerals lockup.
+       Brandon: replace with the production-grade redrawn vector once the Illustrator file is ready. -->
+  <polygon points="30,33 90,33 60,0" fill="#314D4A"/>
+  <polygon points="90,33 150,33 120,0" fill="#A4BECF"/>
+  <polygon points="60,67 120,67 90,33" fill="#A4BECF"/>
+  <polygon points="120,67 180,67 150,33" fill="#A4BECF"/>
+  <polygon points="150,100 210,100 180,67" fill="#A4BECF"/>
+</svg>
