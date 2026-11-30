@@ -402,9 +402,15 @@
       var a = Math.floor(i), b = Math.min(samples.length - 1, a + 1), t = i - a;
       return { x: samples[a].x + (samples[b].x - samples[a].x) * t, y: samples[a].y + (samples[b].y - samples[a].y) * t };
     }
-    function build() {
-      W = main.clientWidth; H = main.scrollHeight;
-      if (W === lastW && Math.abs(H - lastH) < 8) { applyPaint(prog); return; }
+    function yOf(el, frac) {
+      var mr = main.getBoundingClientRect(), er = el.getBoundingClientRect();
+      return (er.top - mr.top) + er.height * frac;
+    }
+    function build(force) {
+      W = main.clientWidth;
+      var lastSec = document.getElementById('valuation') || main;
+      H = Math.max(main.scrollHeight, main.offsetHeight, Math.ceil(yOf(lastSec, 1) + 8));
+      if (!force && W === lastW && Math.abs(H - lastH) < 8) { applyPaint(prog); return; }
       lastW = W; lastH = H;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.width = W + 'px'; svg.style.height = H + 'px';
       var cfg = [['band', [[.25, 'R'], [.85, 'R']]], ['how', [[.15, 'R'], [.85, 'R']]], ['own', [[.3, 'R'], [.85, 'R']]], ['pband', [[.08, 'R'], [.42, 'R'], [.68, 'R'], [.88, 'L'], [.97, 'L']]],
@@ -413,22 +419,23 @@
       var pts = [], wrap = document.querySelector('.wrap');
       var pad = wrap ? parseFloat(getComputedStyle(wrap).paddingLeft) || 28 : 28;
       var stroke = W < 700 ? 7 : 10;
-      var half = stroke / 2 + 4;
-      // Keep the path in the margin, just outside the text column.
-      var leftX = Math.max(half + 2, pad * 0.42);
+      // Keep the stroke and the head (r=5) at least 8px inside the viewport.
+      var inset = 8 + Math.max(stroke / 2, 5);
+      function clampX(x) { return Math.max(inset, Math.min(W - inset, x)); }
+      var leftX = clampX(Math.max(inset, pad * 0.42));
       var rightX = W - leftX;
-      if (leftX + half >= pad - 2) leftX = Math.max(6, pad - half - 4), rightX = W - leftX;
-      var wob = Math.min(Math.max(3, pad * 0.18), Math.max(0, pad - half - leftX - 3));
+      var wob = Math.min(Math.max(3, pad * 0.18), Math.max(0, leftX - inset));
       var k = 0;
       cfg.forEach(function (c) {
         var el = document.getElementById(c[0]); if (!el) return;
         c[1].forEach(function (f) {
           var base = f[1] === 'R' ? rightX - (k % 2 ? wob : 0) : leftX + (k % 2 ? wob : 0); k++;
-          pts.push([base, el.offsetTop + el.offsetHeight * f[0]]);
+          pts.push([clampX(base), yOf(el, f[0])]);
         });
       });
       var first = document.getElementById('band');
-      pts.unshift([W * .86, Math.max(0, first.offsetTop - 40)]);
+      pts.unshift([clampX(W * .86), Math.max(0, yOf(first, 0) - 40)]);
+      pts.push([leftX, yOf(lastSec, 1)]);
       var d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
       for (var i = 0; i < pts.length - 1; i++) {
         var p1 = pts[i], p2 = pts[i + 1], dy = (p2[1] - p1[1]) * .5;
@@ -442,23 +449,78 @@
         for (var s = 0; s <= n; s++) samples.push(line.getPointAtLength(len * (s / n)));
       }
       if (RM) { body.style.opacity = .25; line.style.opacity = .6; flow.style.display = 'none'; head.style.display = 'none'; return; }
-      body.style.strokeDasharray = line.style.strokeDasharray = len + ' ' + len;
+      // Keep the faint channel visible the full length so the river never
+      // looks like it stops at a section boundary. Only the brighter line
+      // and flow draw in with scroll.
+      body.style.strokeDasharray = 'none';
+      body.style.strokeDashoffset = '0';
+      line.style.strokeDasharray = len + ' ' + len;
+      if (!settled) { prog = targetT(); settled = true; }
       applyPaint(prog);
     }
+    function yToT(targetY) {
+      if (!samples.length) return 0;
+      var lo = 0, hi = samples.length - 1;
+      if (targetY <= samples[0].y) return 0;
+      if (targetY >= samples[hi].y) return 1;
+      while (lo < hi - 1) {
+        var mid = (lo + hi) >> 1;
+        if (samples[mid].y < targetY) lo = mid; else hi = mid;
+      }
+      var span = samples[hi].y - samples[lo].y;
+      var u = span ? (targetY - samples[lo].y) / span : 0;
+      return (lo + u) / (samples.length - 1);
+    }
+    function targetT() {
+      var midY = (window.innerHeight * 0.5) - main.getBoundingClientRect().top;
+      return yToT(midY);
+    }
     function applyPaint(p) {
-      var off = len * (1 - p);
-      body.style.strokeDashoffset = line.style.strokeDashoffset = off;
+      p = Math.max(0, Math.min(1, p));
+      line.style.strokeDashoffset = len * (1 - p);
       var pt = sampleAt(p);
       head.setAttribute('cx', pt.x); head.setAttribute('cy', pt.y);
-      clipRect.setAttribute('height', pt.y);
+      clipRect.setAttribute('height', Math.max(pt.y, 0));
       head.style.opacity = p > .002 && p < .995 ? 1 : 0;
     }
-    function paint(p) {
-      prog = p;
-      if (paintRaf) return;
-      paintRaf = requestAnimationFrame(function () { paintRaf = 0; applyPaint(prog); });
+    var settled = false;
+    function tick() {
+      var tgt = targetT();
+      var next = prog + (tgt - prog) * 0.12;
+      if (Math.abs(tgt - prog) < 0.0006) { next = tgt; paintRaf = 0; }
+      else paintRaf = requestAnimationFrame(tick);
+      prog = next;
+      applyPaint(prog);
     }
-    return { build: build, paint: paint };
+    function paint() {
+      if (paintRaf) return;
+      paintRaf = requestAnimationFrame(tick);
+    }
+    var watching = false;
+    function watch() {
+      if (watching) return;
+      watching = true;
+      var tmr;
+      function kick() {
+        clearTimeout(tmr);
+        tmr = setTimeout(function () { lastW = lastH = -1; build(true); paint(); }, 80);
+      }
+      window.addEventListener('scroll', paint, { passive: true });
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(kick);
+        ro.observe(document.body);
+        ro.observe(main);
+      } else {
+        window.addEventListener('resize', kick);
+      }
+      window.addEventListener('load', kick);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick);
+      var imgs = main.getElementsByTagName('img');
+      for (var i = 0; i < imgs.length; i++) {
+        if (!imgs[i].complete) imgs[i].addEventListener('load', kick);
+      }
+    }
+    return { build: build, paint: paint, watch: watch };
   })();
 
   /* ---------- text split ---------- */
@@ -671,8 +733,10 @@
     });
 
     // river scroll draw
-    river.build();
-    ScrollTrigger.create({ trigger: '#main', start: 'top top', end: 'bottom bottom', onUpdate: function (s) { river.paint(s.progress); } });
+    river.watch && river.watch();
+    river.build && river.build(true);
+    ScrollTrigger.create({ trigger: '#main', start: 'top top', end: 'bottom bottom', onUpdate: function () { river.paint(); } });
+    river.paint && river.paint();
     var hashUntil = Date.now() + 12000;
     var riverRebuild;
     ScrollTrigger.addEventListener('refresh', function () {
@@ -691,9 +755,9 @@
     var v = $('#heroVideo'); if (v) v.removeAttribute('autoplay');
     $$('.rv').forEach(function (e) { e.classList.add('rv-done'); });
     $$('#whoImg').forEach(function (e) { e.style.clipPath = 'none'; });
-    river.build && river.build();
-    window.addEventListener('resize', function () { river.build && river.build(); });
-    window.addEventListener('load', function () { river.build && river.build(); });
+    river.watch && river.watch();
+    river.build && river.build(true);
+    river.paint && river.paint();
     $$('.hstep').forEach(function (s) { s.classList.add('on'); });
     if (mapApi.select) { /* map already rendered statically */ }
     var hdr = $('#hdr');

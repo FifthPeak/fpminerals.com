@@ -271,6 +271,6 @@
   }
   var url = root.getAttribute('data-src') || 'data/revenue-curves.json';
   fetch(url, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(start).catch(function () {
-    root.innerHTML = '<p class="est-plain">The estimator didn’t load. Give us a call at <a href="tel:+12144949819">214-494-9819</a> and we’ll walk through it with you.</p>';
+    root.innerHTML = '<p class="est-plain">The estimator didn’t load. Call <a href="tel:+12144949819">214-494-9819</a>.</p>';
   });
 })();

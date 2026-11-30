@@ -169,7 +169,7 @@ html:not(.js) .intro,.rm .intro{display:none}
 .own{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
 .own-pin{height:100vh;height:100svh;overflow:hidden}
 .h-track{display:flex;height:100%;width:max-content;will-change:transform}
-.panel{width:100vw;height:100%;flex:none;display:flex;align-items:center;padding:calc(var(--hdr-h) + 10px) 6vw 40px;position:relative;background:var(--paper);z-index:2}
+.panel{width:100vw;height:100%;flex:none;display:flex;align-items:center;padding:calc(var(--hdr-h) + 10px) 6vw 40px;position:relative;background:var(--paper);background-clip:content-box;z-index:2}
 .panel-in{width:100%;max-width:1180px;margin:0 auto}
 .panel-in.two{display:grid;grid-template-columns:.95fr 1.05fr;gap:60px;align-items:center}
 .p-intro{gap:5vw}
@@ -203,6 +203,7 @@ html:not(.js) .intro,.rm .intro{display:none}
 .tree-readout small{display:block;color:var(--muted);font-size:.9rem;margin-top:.2rem}
 .tree-wrap svg{width:100%;height:auto;max-height:64vh;overflow:visible}
 .tree-wrap .seg{transition:fill .5s}
+.stack-own .own,.touch-ui .own{overflow:visible}
 .stack-own .own-pin,.touch-ui .own-pin{height:auto;overflow:visible}
 .stack-own .h-track,.touch-ui .h-track{display:block;width:auto}
 .stack-own .panel,.touch-ui .panel{width:auto;height:auto;padding:90px 28px;display:block}
@@ -358,10 +359,10 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 .form-msg{display:none;margin-top:1rem;font-size:.9rem;background:var(--powder-soft);border-left:3px solid var(--teal);padding:.7rem .9rem}
 
 /* river */
-.river{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+.river{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:hidden}
 .river #riverBody{stroke:rgba(164,190,207,.22);stroke-width:10;stroke-linecap:round}
 .river #riverLine{stroke:#A4BECF;stroke-width:2.6;stroke-linecap:round}
-.river #riverFlow{stroke:rgba(255,255,255,.75);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:3 18;animation:rflow 3.2s linear infinite}
+.river #riverFlow{stroke:rgba(255,255,255,.75);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:3 18;animation:rflow 18s linear infinite}
 @keyframes rflow{to{stroke-dashoffset:-84}}
 .river #riverHead{filter:drop-shadow(0 0 8px rgba(164,190,207,.9))}
 .rm .river #riverFlow{animation:none}
@@ -435,6 +436,7 @@ footer p{margin:0 0 .6rem}
   .how-stage{display:grid;gap:18px;min-height:0}
   .hstep{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
   .how-prog{display:none}
+  .own{overflow:visible}
   .own-pin{height:auto;overflow:visible}
   .h-track{display:block;width:auto}
   .panel{width:auto;height:auto;padding:90px 28px;display:block}
