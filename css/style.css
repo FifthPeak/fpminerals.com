@@ -203,15 +203,15 @@ html:not(.js) .intro,.rm .intro{display:none}
 .tree-readout small{display:block;color:var(--muted);font-size:.9rem;margin-top:.2rem}
 .tree-wrap svg{width:100%;height:auto;max-height:64vh;overflow:visible}
 .tree-wrap .seg{transition:fill .5s}
-.stack-own .own-pin{height:auto;overflow:visible}
-.stack-own .h-track{display:block;width:auto}
-.stack-own .panel{width:auto;height:auto;padding:90px 28px;display:block}
-.stack-own .p-photo{margin-top:36px;max-width:none}
-.stack-own .panel+.panel{padding-top:0}
-.stack-how .how-pin{min-height:0;align-items:flex-start}
-.stack-how .how-stage{display:grid;gap:18px;min-height:0}
-.stack-how .hstep{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
-.stack-how .how-prog{display:none}
+.stack-own .own-pin,.touch-ui .own-pin{height:auto;overflow:visible}
+.stack-own .h-track,.touch-ui .h-track{display:block;width:auto}
+.stack-own .panel,.touch-ui .panel{width:auto;height:auto;padding:90px 28px;display:block}
+.stack-own .p-photo,.touch-ui .p-photo{margin-top:36px;max-width:none}
+.stack-own .panel+.panel,.touch-ui .panel+.panel{padding-top:0}
+.stack-how .how-pin,.touch-ui .how-pin{min-height:0;align-items:flex-start}
+.stack-how .how-stage,.touch-ui .how-stage{display:grid;gap:18px;min-height:0}
+.stack-how .hstep,.touch-ui .hstep{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
+.stack-how .how-prog,.touch-ui .how-prog{display:none}
 
 /* ===== PARALLAX BAND ===== */
 .pband{height:72vh;height:72svh;min-height:420px;overflow:hidden;display:flex;align-items:center;color:#fff;isolation:isolate}
@@ -430,7 +430,22 @@ footer p{margin:0 0 .6rem}
 @media (prefers-reduced-motion:reduce){
   .grain{animation:none}*{scroll-behavior:auto!important}
 }
-@media (pointer:coarse), (max-width:640px){
+@media (hover:none), (pointer:coarse){
+  .how-pin{min-height:0;align-items:flex-start}
+  .how-stage{display:grid;gap:18px;min-height:0}
+  .hstep{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto}
+  .how-prog{display:none}
+  .own-pin{height:auto;overflow:visible}
+  .h-track{display:block;width:auto}
+  .panel{width:auto;height:auto;padding:90px 28px;display:block}
+  .p-photo{margin-top:36px;max-width:none}
+  .panel+.panel{padding-top:0}
+  .p-intro{display:block}
+  .p-intro .panel-in{max-width:none}
+  .grain{animation:none}
+  .hero-media,.pband-img,.final-img,.h-track,.btn{will-change:auto}
+}
+@media (max-width:640px){
   .grain{animation:none}
   .hero-media,.pband-img,.final-img,.h-track,.btn{will-change:auto}
 }
@@ -445,7 +460,7 @@ footer p{margin:0 0 .6rem}
   .scroll-cue i{height:26px}
 }
 
-.stack-own .p-intro{display:block}.stack-own .p-intro .panel-in{max-width:none}
+.stack-own .p-intro,.touch-ui .p-intro{display:block}.stack-own .p-intro .panel-in,.touch-ui .p-intro .panel-in{max-width:none}
 .js .rv.rv-done{opacity:1;transform:none}
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
 .w>span{display:inline-block}

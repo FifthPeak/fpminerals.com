@@ -16,7 +16,18 @@
   var RM = reduced || !hasGsap;           // static mode
   if (RM) doc.classList.add('rm');
   var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var coarse = window.matchMedia('(pointer: coarse)').matches;
+  // Touch UI is decided by input, not viewport width, so a Fold or tablet
+  // open at 900px+ still gets native scroll and unpinned sections.
+  // A touch laptop with a mouse keeps the desktop pin: any-pointer:fine.
+  function computeTouchUI() {
+    var hoverNone = window.matchMedia('(hover: none)').matches;
+    var isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    var hasFine = window.matchMedia('(any-pointer: fine)').matches;
+    var hasTouch = ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0);
+    return hoverNone || isCoarse || (hasTouch && !hasFine);
+  }
+  var touchUI = computeTouchUI();
+  if (touchUI) doc.classList.add('touch-ui');
   var lenis = null;
 
   /* Old production hashes from the April 2026 site */
@@ -470,7 +481,7 @@
 
     // Smooth wheel on desktop only. On phones, native touch scroll avoids
     // the catch/glitch that comes from Lenis + a GSAP ticker with lagSmoothing off.
-    if (window.Lenis && !coarse) {
+    if (window.Lenis && !touchUI) {
       lenis = new Lenis({ duration: 1.35, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true, syncTouch: false });
       window.__lenis = lenis;
       lenis.on('scroll', ScrollTrigger.update);
@@ -596,11 +607,10 @@
     // layout-dependent pins
     var mm = gsap.matchMedia();
 
-    // HOW IT WORKS: pinned + scrubbed on desktop. On phones the pin +
-    // 0.6s scrub lag is what makes scrolling catch, so the four steps
-    // stack and reveal as they enter view instead.
+    // HOW IT WORKS: pinned + scrubbed only for a mouse/trackpad. Touch
+    // (phone, tablet, unfolded Fold at any width) stacks the four steps.
     var steps = $$('.hstep'), dots = $$('#howDots li');
-    mm.add('(min-width: 1021px) and (min-height: 700px) and (pointer: fine)', function () {
+    function pinHow() {
       doc.classList.remove('stack-how');
       gsap.set(steps.slice(1), { opacity: 0, y: 60, pointerEvents: 'none' });
       var tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
@@ -612,18 +622,24 @@
       }
       tl.to('#howFill', { scaleX: 1, duration: tl.duration() }, 0);
       return function () { gsap.set(steps, { clearProps: 'opacity,y,pointerEvents' }); };
-    });
-    mm.add('(max-width: 1020px), (max-height: 699px), (pointer: coarse)', function () {
+    }
+    function stackHow() {
       doc.classList.add('stack-how');
       gsap.set(steps, { clearProps: 'opacity,y,pointerEvents' });
       dots.forEach(function (d) { d.classList.add('on'); });
       gsap.from(steps, { y: 28, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '#howPin', start: 'top 80%', once: true } });
       return function () { doc.classList.remove('stack-how'); };
-    });
+    }
+    if (touchUI) mm.add('all', stackHow);
+    else {
+      mm.add('(hover: hover) and (pointer: fine) and (min-height: 700px)', pinHow);
+      mm.add('(hover: none), (pointer: coarse), (max-height: 699px)', stackHow);
+    }
 
-    // WHAT YOU OWN (horizontal on desktop)
+    // WHAT YOU OWN: horizontal pin only on a wide mouse/trackpad desktop.
+    // Touch at any width (Fold, iPad) stacks the three panels vertically.
     var track = $('#hTrack');
-    mm.add('(min-width: 1021px) and (min-height: 640px)', function () {
+    function pinOwn() {
       doc.classList.remove('stack-own');
       var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
       var h = gsap.to(track, { x: function () { return -dist(); }, ease: 'none', scrollTrigger: {
@@ -632,13 +648,18 @@
       ScrollTrigger.create({ trigger: '#pTree', containerAnimation: h, start: 'left 62%', once: true, onEnter: function () { tree.play && tree.play(); } });
       gsap.fromTo('.p-photo img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.p-intro', containerAnimation: h, start: 'left 90%', end: 'right 30%', scrub: true } });
       return function () { doc.classList.add('stack-own'); };
-    });
-    mm.add('(max-width: 1020px), (max-height: 639px)', function () {
+    }
+    function stackOwn() {
       doc.classList.add('stack-own');
       ScrollTrigger.create({ trigger: '#pSticks', start: 'top 70%', once: true, onEnter: function () { sticks.open && sticks.open(); } });
       ScrollTrigger.create({ trigger: '#pTree', start: 'top 70%', once: true, onEnter: function () { tree.play && tree.play(); } });
       gsap.fromTo('.p-photo img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.p-photo', start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
+    }
+    if (touchUI) mm.add('all', stackOwn);
+    else {
+      mm.add('(hover: hover) and (pointer: fine) and (min-width: 1021px) and (min-height: 640px)', pinOwn);
+      mm.add('(hover: none), (pointer: coarse), (max-width: 1020px), (max-height: 639px)', stackOwn);
+    }
 
     // magnetic buttons
     if (fine) $$('.mag').forEach(function (b) {
