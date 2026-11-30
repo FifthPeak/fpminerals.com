@@ -16,6 +16,7 @@
   var RM = reduced || !hasGsap;           // static mode
   if (RM) doc.classList.add('rm');
   var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var coarse = window.matchMedia('(pointer: coarse)').matches;
   var lenis = null;
 
   /* Old production hashes from the April 2026 site */
@@ -179,11 +180,11 @@
   var sticks = (function () {
     var g = $('#stickGroup'); if (!g) return {};
     var data = [
-      ['The minerals', 'Ownership of the oil, gas and other minerals under the land. This can belong to someone other than whoever owns the surface.', '#314D4A', '#fff'],
-      ['Royalty', 'The right to a share of what the minerals produce, paid to you without paying the cost of drilling or operating.', '#4d7470', '#fff'],
-      ['Leasing', 'The right to lease the minerals to a company that develops them, and to negotiate the terms.', '#A4BECF', '#17282a'],
-      ['Surface use', 'Mineral owners often have the right to reasonable use of the surface to reach the minerals. Details vary by deed and by state, so check your own documents.', '#d9a85b', '#2a1d0c'],
-      ['Sell or inherit', 'The right to sell, give or leave your share to heirs, all of it or just a piece.', '#9a5a36', '#fff']
+      ['Develop', 'The right to go onto the land, drill and produce the oil and gas.', '#314D4A', '#fff', 'Develop'],
+      ['Lease', 'The right to sign an oil and gas lease with a company that wants to drill.', '#4d7470', '#fff', 'Lease'],
+      ['Bonus', 'The upfront payment for signing a lease.', '#A4BECF', '#17282a', 'Bonus'],
+      ['Delay rentals', 'Payments that can come while a lease is in place, before a well is drilled.', '#d9a85b', '#2a1d0c', 'Rentals'],
+      ['Royalty', 'A share of what the oil and gas sells for, paid to you without paying the cost of drilling or operating.', '#9a5a36', '#fff', 'Royalty']
     ];
     var angles = [-26, -13, 0, 13, 26];
     var els = [], list = $('#stickList'), btns = [], cur = -1;
@@ -193,7 +194,7 @@
       svgEl('rect', { class: 'body', x: -17, y: -245, width: 34, height: 290, rx: 17, fill: d[2] }, inner);
       svgEl('rect', { x: -12, y: -240, width: 5, height: 280, rx: 2.5, fill: 'rgba(255,255,255,.2)' }, inner);
       var t = svgEl('text', { x: 0, y: 0, 'text-anchor': 'middle', transform: 'translate(5 -120) rotate(-90)', fill: d[3] }, inner);
-      t.style.fill = d[3]; t.textContent = d[0];
+      t.style.fill = d[3]; t.textContent = d[4] || d[0];
       els.push({ wrap: wrap, inner: inner, a: angles[i] });
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.textContent = d[0]; li.appendChild(b); list.appendChild(li); btns.push(b);
@@ -381,11 +382,19 @@
   var river = (function () {
     var svg = $('#river'), main = $('#main'); if (!svg) return {};
     var body = $('#riverBody'), line = $('#riverLine'), flow = $('#riverFlow'), head = $('#riverHead');
-    var len = 1, W = 0, H = 0, clipRect, prog = 0;
+    var len = 1, W = 0, H = 0, clipRect, prog = 0, lastW = -1, lastH = -1, paintRaf = 0, samples = [];
     var defs = svgEl('defs', {}, svg), cp = svgEl('clipPath', { id: 'riverClip' }, defs); clipRect = svgEl('rect', { x: 0, y: 0, width: 4000, height: 0 }, cp);
     flow.setAttribute('clip-path', 'url(#riverClip)');
+    function sampleAt(p) {
+      if (!samples.length) return { x: 0, y: 0 };
+      var i = Math.max(0, Math.min(1, p)) * (samples.length - 1);
+      var a = Math.floor(i), b = Math.min(samples.length - 1, a + 1), t = i - a;
+      return { x: samples[a].x + (samples[b].x - samples[a].x) * t, y: samples[a].y + (samples[b].y - samples[a].y) * t };
+    }
     function build() {
       W = main.clientWidth; H = main.scrollHeight;
+      if (W === lastW && Math.abs(H - lastH) < 8) { applyPaint(prog); return; }
+      lastW = W; lastH = H;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.width = W + 'px'; svg.style.height = H + 'px';
       var cfg = [['band', [[.25, 'R'], [.85, 'R']]], ['how', [[.15, 'R'], [.85, 'R']]], ['own', [[.3, 'R'], [.85, 'R']]], ['pband', [[.08, 'R'], [.42, 'R'], [.68, 'R'], [.88, 'L'], [.97, 'L']]],
         ['why', [[.15, 'L'], [.85, 'L']]], ['who', [[.15, 'L'], [.85, 'L']]], ['verify', [[.05, 'L'], [.95, 'L']]], ['estimate', [[.15, 'L'], [.85, 'L']]],
@@ -416,17 +425,27 @@
       }
       [body, line, flow].forEach(function (p) { p.setAttribute('d', d); });
       len = line.getTotalLength();
+      samples = [];
+      if (len) {
+        var n = Math.max(80, Math.min(220, Math.round(len / 16)));
+        for (var s = 0; s <= n; s++) samples.push(line.getPointAtLength(len * (s / n)));
+      }
       if (RM) { body.style.opacity = .25; line.style.opacity = .6; flow.style.display = 'none'; head.style.display = 'none'; return; }
       body.style.strokeDasharray = line.style.strokeDasharray = len + ' ' + len;
-      paint(prog);
+      applyPaint(prog);
     }
-    function paint(p) {
-      prog = p; var off = len * (1 - p);
+    function applyPaint(p) {
+      var off = len * (1 - p);
       body.style.strokeDashoffset = line.style.strokeDashoffset = off;
-      var pt = line.getPointAtLength(Math.max(.01, len * p));
+      var pt = sampleAt(p);
       head.setAttribute('cx', pt.x); head.setAttribute('cy', pt.y);
       clipRect.setAttribute('height', pt.y);
       head.style.opacity = p > .002 && p < .995 ? 1 : 0;
+    }
+    function paint(p) {
+      prog = p;
+      if (paintRaf) return;
+      paintRaf = requestAnimationFrame(function () { paintRaf = 0; applyPaint(prog); });
     }
     return { build: build, paint: paint };
   })();
@@ -449,9 +468,10 @@
     ScrollTrigger.config({ ignoreMobileResize: true });
     gsap.defaults({ ease: 'power3.out' });
 
-    // smooth scroll
-    if (window.Lenis) {
-      lenis = new Lenis({ duration: 1.35, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true });
+    // Smooth wheel on desktop only. On phones, native touch scroll avoids
+    // the catch/glitch that comes from Lenis + a GSAP ticker with lagSmoothing off.
+    if (window.Lenis && !coarse) {
+      lenis = new Lenis({ duration: 1.35, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true, syncTouch: false });
       window.__lenis = lenis;
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
@@ -576,9 +596,12 @@
     // layout-dependent pins
     var mm = gsap.matchMedia();
 
-    // HOW IT WORKS (pinned, scrubbed)
+    // HOW IT WORKS: pinned + scrubbed on desktop. On phones the pin +
+    // 0.6s scrub lag is what makes scrolling catch, so the four steps
+    // stack and reveal as they enter view instead.
     var steps = $$('.hstep'), dots = $$('#howDots li');
-    mm.add('(min-width: 0px)', function () {
+    mm.add('(min-width: 1021px) and (min-height: 700px) and (pointer: fine)', function () {
+      doc.classList.remove('stack-how');
       gsap.set(steps.slice(1), { opacity: 0, y: 60, pointerEvents: 'none' });
       var tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
         trigger: '#howPin', start: 'top top', end: '+=' + Math.round(window.innerHeight * 2.4), pin: true, scrub: .6, anticipatePin: 1,
@@ -588,6 +611,14 @@
         tl.to(steps[i - 1], { opacity: 0, y: -50, duration: .5 }).fromTo(steps[i], { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .7 }, '<.15').to({}, { duration: .5 });
       }
       tl.to('#howFill', { scaleX: 1, duration: tl.duration() }, 0);
+      return function () { gsap.set(steps, { clearProps: 'opacity,y,pointerEvents' }); };
+    });
+    mm.add('(max-width: 1020px), (max-height: 699px), (pointer: coarse)', function () {
+      doc.classList.add('stack-how');
+      gsap.set(steps, { clearProps: 'opacity,y,pointerEvents' });
+      dots.forEach(function (d) { d.classList.add('on'); });
+      gsap.from(steps, { y: 28, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '#howPin', start: 'top 80%', once: true } });
+      return function () { doc.classList.remove('stack-how'); };
     });
 
     // WHAT YOU OWN (horizontal on desktop)
@@ -622,7 +653,11 @@
     river.build();
     ScrollTrigger.create({ trigger: '#main', start: 'top top', end: 'bottom bottom', onUpdate: function (s) { river.paint(s.progress); } });
     var hashUntil = Date.now() + 12000;
-    ScrollTrigger.addEventListener('refresh', function () { river.build(); if (Date.now() < hashUntil) setTimeout(scrollToHash, 50); });
+    var riverRebuild;
+    ScrollTrigger.addEventListener('refresh', function () {
+      clearTimeout(riverRebuild);
+      riverRebuild = setTimeout(function () { river.build && river.build(); if (Date.now() < hashUntil) setTimeout(scrollToHash, 50); }, 60);
+    });
     window.addEventListener('load', function () { ScrollTrigger.refresh(); setTimeout(scrollToHash, 80); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); setTimeout(scrollToHash, 80); });
   }
